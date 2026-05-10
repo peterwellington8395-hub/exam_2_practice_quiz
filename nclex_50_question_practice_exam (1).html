@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NCLEX-Style 50 Question Practice Exam</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: #374151;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #020617, #0f172a 60%, #111827);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 0;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    .stat .value {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card, .sidebar {
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.3);
+    }
+
+    .card { padding: 24px; }
+    .sidebar { padding: 16px; position: sticky; top: 16px; }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .badge.sata { border-color: #7c3aed; }
+    .badge.priority { border-color: var(--warning); }
+
+    .question-text {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      margin: 14px 0 18px;
+      white-space: pre-line;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+      line-height: 1.45;
+    }
+
+    .option:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .option input { margin-top: 3px; transform: scale(1.15); }
+
+    .option.correct {
+      border-color: var(--accent-2);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .option.incorrect {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.13);
+    }
+
+    .option.missed {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.13);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #020617;
+      background: var(--accent);
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .secondary { background: #e5e7eb; }
+    .danger { background: var(--danger); color: white; }
+    .success { background: var(--accent-2); color: #052e16; }
+    .warning { background: var(--warning); color: #111827; }
+
+    .feedback {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #0b1220;
+      padding: 16px;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback h3 { margin: 0 0 8px; }
+    .feedback p { color: var(--muted); line-height: 1.55; margin: 8px 0; }
+    .feedback .correct-text { color: #86efac; font-weight: 800; }
+    .feedback .wrong-text { color: #fca5a5; font-weight: 800; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 16px 0 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+
+    .grid-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .qbtn {
+      padding: 9px 0;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      position: relative;
+    }
+
+    .qbtn.current { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.18); }
+    .qbtn.answered { background: rgba(56,189,248,0.16); }
+    .qbtn.correct { background: rgba(34,197,94,0.20); border-color: var(--accent-2); }
+    .qbtn.incorrect { background: rgba(239,68,68,0.22); border-color: var(--danger); }
+    .qbtn.flagged::after {
+      content: "⚑";
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      color: var(--warning);
+      font-size: 0.85rem;
+    }
+
+    .side-section { margin-bottom: 18px; }
+    .side-section h3 { margin: 0 0 10px; font-size: 1rem; }
+    .small { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+    .results {
+      display: none;
+      margin-top: 18px;
+    }
+    .results.show { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+    }
+    th { color: var(--muted); font-size: 0.85rem; }
+
+    .mobile-only { display: none; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .topbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .desktop-only { display: none; }
+      .mobile-only { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>NCLEX-Style 50 Question Practice Exam</h1>
+      <p class="subtitle">Units 3–5 practice test: 10 Nutrition questions, 20 Fluids & Electrolytes questions, and 20 Bowel/Urinary/Sterile Technique questions. Single-answer and SATA questions are mixed throughout.</p>
+      <div class="topbar">
+        <div class="stat"><div class="label">Question</div><div class="value" id="questionCount">1 / 50</div></div>
+        <div class="stat"><div class="label">Answered</div><div class="value" id="answeredCount">0</div></div>
+        <div class="stat"><div class="label">Score</div><div class="value" id="scoreCount">—</div></div>
+        <div class="stat"><div class="label">Mode</div><div class="value" id="modeLabel">Practice</div></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </header>
+
+    <div class="layout">
+      <main class="card">
+        <div class="question-meta">
+          <div>
+            <span class="badge" id="unitBadge">Unit 3</span>
+            <span class="badge" id="typeBadge">Single Answer</span>
+            <span class="badge" id="topicBadge">Topic</span>
+          </div>
+          <div class="small" id="flagStatus"></div>
+        </div>
+
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="options"></div>
+
+        <div class="actions">
+          <button class="secondary" id="prevBtn">Previous</button>
+          <button class="warning" id="flagBtn">Flag</button>
+          <button class="success" id="checkBtn">Check Answer</button>
+          <button id="nextBtn">Next</button>
+          <button class="danger" id="finishBtn">Finish Exam</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+        <section class="results" id="results"></section>
+      </main>
+
+      <aside class="sidebar">
+        <div class="side-section">
+          <h3>Exam Controls</h3>
+          <p class="small">Use <strong>Check Answer</strong> for immediate rationales, or answer everything and hit <strong>Finish Exam</strong> for final scoring.</p>
+          <div class="actions">
+            <button class="secondary" id="reviewMissedBtn">Review Missed</button>
+            <button class="danger" id="resetBtn">Reset</button>
+          </div>
+        </div>
+        <div class="side-section">
+          <h3>Question Navigator</h3>
+          <div class="grid-buttons" id="navigator"></div>
+        </div>
+        <div class="side-section">
+          <h3>Legend</h3>
+          <p class="small">Blue = answered. Green = correct after check. Red = missed after check. ⚑ = flagged.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        unit: "Unit 3", topic: "Dysphagia / Aspiration Risk", type: "single", style: "Priority",
+        question: "The nurse is caring for an 82-year-old client admitted after a suspected stroke. The client coughs repeatedly when drinking thin liquids and has pocketing of food in the left cheek. The provider has not yet placed dietary orders. Which nursing action is the priority?",
+        options: ["Offer a mechanical soft diet and monitor tolerance.", "Keep the client NPO and request a swallow evaluation.", "Encourage small sips of water between bites.", "Place food on the unaffected side of the mouth."],
+        answer: [1], rationale: "Coughing with thin liquids and pocketing after suspected stroke indicate high aspiration risk. The safest priority is to keep the client NPO until swallowing is evaluated. Modified diets and feeding strategies come after the swallow assessment."
+      },
+      {
+        unit: "Unit 3", topic: "Malnutrition Assessment", type: "sata", style: "SATA",
+        question: "The nurse is assessing an older adult client with unplanned weight loss, fatigue, and poor appetite. Which findings support possible malnutrition? Select all that apply.",
+        options: ["Dry, rough skin", "Good skin turgor", "Hair that is dry, stiff, and lacks shine", "Dark red lips with cracks or lesions", "Petechiae or easy bruising", "BMI of 24 kg/m² with stable weight"],
+        answer: [0,2,3,4], rationale: "Dry rough skin, abnormal hair texture, cracked or abnormal lips, and petechiae/easy bruising can support nutritional deficiency or malnutrition. Stable weight and good turgor do not support the problem."
+      },
+      {
+        unit: "Unit 3", topic: "Enteral Feeding Safety", type: "single", style: "Priority",
+        question: "A client with a PEG tube is receiving continuous enteral feeding. During morning care, the nurse finds the client lying flat in bed and coughing. Which action should the nurse take first?",
+        options: ["Flush the tube with 30 mL of water.", "Stop the feeding and raise the head of the bed.", "Check the client’s blood glucose level.", "Document that the client is not tolerating the feeding."],
+        answer: [1], rationale: "Coughing while lying flat during tube feeding suggests aspiration risk. Stop the feeding and raise the head of the bed first to protect the airway."
+      },
+      {
+        unit: "Unit 3", topic: "Iron Deficiency / Food Teaching", type: "single", style: "Teaching",
+        question: "The nurse is teaching a client with iron-deficiency anemia about food choices. Which meal choice shows the client understands the teaching?",
+        options: ["Yogurt, banana, and white toast", "Grilled chicken, spinach, and beans", "White rice, applesauce, and tea", "Crackers, cheese, and orange juice"],
+        answer: [1], rationale: "Chicken, spinach, and beans provide stronger iron sources than the other choices. Tea can reduce iron absorption."
+      },
+      {
+        unit: "Unit 3", topic: "TPN vs Enteral Nutrition", type: "single", style: "Concept",
+        question: "A client with severe bowel obstruction is unable to ingest, digest, or absorb nutrients. The provider prescribes total parenteral nutrition. Which statement by the new nurse shows correct understanding?",
+        options: ["TPN is preferred when the GI tract is functioning but the client cannot swallow.", "TPN is administered through a central line or PICC using an infusion pump.", "TPN can be mixed directly with crushed medications.", "TPN is a short-term feeding through a nasogastric tube."],
+        answer: [1], rationale: "TPN is parenteral nutrition given through central venous access, such as a central line or PICC, using an infusion pump. Enteral feeding is used when the GI tract is functioning."
+      },
+      {
+        unit: "Unit 3", topic: "Enteral Feeding Residual", type: "single", style: "Priority",
+        question: "The nurse is caring for a client receiving intermittent bolus tube feedings through a nasogastric tube. Before administering the next feeding, the nurse aspirates gastric residual and obtains a larger-than-expected amount. The client reports nausea and abdominal fullness. What is the nurse’s best action?",
+        options: ["Return the residual, hold the feeding, and notify the provider according to facility policy.", "Discard the residual and give the feeding at a slower rate.", "Add more water to dilute the formula and continue the feeding.", "Place the client supine and reassess in 30 minutes."],
+        answer: [0], rationale: "Large residual with nausea/fullness suggests delayed gastric emptying or intolerance. Follow facility policy, usually returning residual, holding the feeding, and notifying the provider."
+      },
+      {
+        unit: "Unit 3", topic: "Dysphagia Interventions", type: "sata", style: "SATA",
+        question: "The nurse is creating a care plan for a client with dysphagia after a stroke. Which interventions should the nurse include? Select all that apply.",
+        options: ["Keep suction equipment available during meals.", "Position the client upright during eating.", "Encourage the client to drink thin liquids quickly to clear the throat.", "Place food on the stronger side of the mouth.", "Allow extra time for meals.", "Encourage the client to talk while chewing to assess gag reflex."],
+        answer: [0,1,3,4], rationale: "Dysphagia care includes upright positioning, suction availability, placing food on the stronger side, and allowing extra time. Thin liquids and talking while chewing increase aspiration risk."
+      },
+      {
+        unit: "Unit 3", topic: "Nutrition Labs", type: "single", style: "Concept",
+        question: "A client admitted with chronic poor intake has a low albumin level. Which interpretation by the nurse is most accurate?",
+        options: ["The client has excess sodium intake.", "The client may have poor long-term protein status or inflammation affecting nutrition markers.", "The client is experiencing acute hypoglycemia.", "The client has excessive fluid loss from the kidneys."],
+        answer: [1], rationale: "Albumin can reflect protein status over time, but it is also affected by inflammation, illness, and fluid status. It should be interpreted with the whole clinical picture."
+      },
+      {
+        unit: "Unit 3", topic: "BMI / Nursing Intervention", type: "single", style: "Priority",
+        question: "A client has a BMI of 17.5 kg/m², reports eating one small meal per day, and has lost 12 pounds over the past month. Which nursing intervention is most appropriate?",
+        options: ["Encourage the client to begin a strict weight-loss meal plan.", "Teach the client to avoid all carbohydrates.", "Collaborate with the dietitian for a high-calorie, high-protein nutrition plan.", "Tell the client that BMI is normal and no intervention is needed."],
+        answer: [2], rationale: "BMI 17.5 and rapid unplanned weight loss suggest undernutrition. Dietitian collaboration for high-calorie, high-protein support is appropriate."
+      },
+      {
+        unit: "Unit 3", topic: "TPN Complication", type: "single", style: "Priority",
+        question: "A client is receiving TPN through a central venous catheter. During assessment, the nurse notes the client is diaphoretic, shaky, confused, and reports feeling weak. The TPN bag is empty, and the next bag has not arrived from pharmacy. What should the nurse do first?",
+        options: ["Flush the central line with normal saline and wait for the next TPN bag.", "Hang 10% dextrose in water per protocol and assess blood glucose.", "Remove the central venous catheter.", "Give the client orange juice by mouth."],
+        answer: [1], rationale: "Abrupt discontinuation of TPN can cause hypoglycemia. D10W is commonly used per protocol until the next TPN bag is available, while assessing glucose."
+      },
+      {
+        unit: "Unit 4", topic: "Fluid Volume Excess", type: "single", style: "Priority",
+        question: "The nurse is caring for a client with heart failure who received IV fluids overnight. The client now has crackles in both lung bases, 2+ pitting edema in the ankles, shortness of breath while lying flat, and a blood pressure of 168/92 mmHg. Which action should the nurse take first?",
+        options: ["Encourage the client to drink more water.", "Place the client in high-Fowler’s position.", "Administer a sodium-containing IV fluid bolus.", "Apply compression stockings and reassess in 4 hours."],
+        answer: [1], rationale: "The client has signs of fluid volume excess and respiratory compromise. High-Fowler’s improves lung expansion and breathing first."
+      },
+      {
+        unit: "Unit 4", topic: "Fluid Volume Deficit", type: "sata", style: "SATA",
+        question: "A client has had vomiting and diarrhea for 2 days. Which findings are consistent with fluid volume deficit? Select all that apply.",
+        options: ["Dry mucous membranes", "Decreased urine output", "Bounding peripheral pulses", "Tachycardia", "Flat neck veins", "Sudden weight gain"],
+        answer: [0,1,3,4], rationale: "Fluid volume deficit commonly causes dry mucous membranes, low urine output, tachycardia, and flat neck veins. Bounding pulses and sudden weight gain suggest fluid excess."
+      },
+      {
+        unit: "Unit 4", topic: "Hyperkalemia", type: "single", style: "Safety",
+        question: "A client with chronic kidney disease has a potassium level of 6.4 mEq/L. The nurse notes muscle weakness and peaked T waves on the cardiac monitor. Which provider prescription should the nurse question?",
+        options: ["Sodium polystyrene sulfonate", "Regular insulin with dextrose", "IV potassium chloride", "Calcium gluconate"],
+        answer: [2], rationale: "The client is hyperkalemic with ECG changes. IV potassium chloride would worsen hyperkalemia and could cause fatal dysrhythmias."
+      },
+      {
+        unit: "Unit 4", topic: "Hyponatremia", type: "single", style: "Safety",
+        question: "A client has a sodium level of 124 mEq/L and reports headache, nausea, and increasing confusion. Which nursing intervention is most important?",
+        options: ["Place the client on seizure precautions.", "Encourage the client to drink free water.", "Restrict dietary sodium.", "Administer hypotonic IV fluids."],
+        answer: [0], rationale: "Severe hyponatremia can cause cerebral edema and seizures. Safety comes first: institute seizure precautions and monitor neuro status."
+      },
+      {
+        unit: "Unit 4", topic: "Hypokalemia", type: "single", style: "Priority",
+        question: "A client taking furosemide reports weakness and leg cramps. The client’s potassium level is 2.9 mEq/L. Which assessment finding is most concerning?",
+        options: ["Constipation", "Fatigue", "Irregular heart rhythm", "Increased thirst"],
+        answer: [2], rationale: "Hypokalemia can cause dangerous cardiac dysrhythms. Irregular rhythm is the most concerning finding."
+      },
+      {
+        unit: "Unit 4", topic: "Hypernatremia", type: "sata", style: "SATA",
+        question: "A client is admitted with dehydration after working outside in the heat. Labs show sodium 153 mEq/L. Which findings would the nurse expect? Select all that apply.",
+        options: ["Intense thirst", "Dry, sticky mucous membranes", "Confusion or restlessness", "Bounding pulses and crackles", "Poor skin turgor", "Muscle twitching or irritability"],
+        answer: [0,1,2,4,5], rationale: "Hypernatremia often occurs with water loss/dehydration and causes thirst, dry mucosa, poor turgor, neuro changes, and neuromuscular irritability. Bounding pulses/crackles suggest excess fluid."
+      },
+      {
+        unit: "Unit 4", topic: "Isotonic IV Fluids", type: "single", style: "Clinical Judgment",
+        question: "A client has fluid volume deficit after blood loss from a gastrointestinal bleed. The provider prescribes IV fluids while blood products are being prepared. Which IV fluid would the nurse expect to administer first?",
+        options: ["0.45% normal saline", "0.9% normal saline", "D5W after metabolism", "3% hypertonic saline"],
+        answer: [1], rationale: "0.9% normal saline is isotonic and commonly used for intravascular volume replacement. Hypotonic fluids do not expand the vascular space as effectively."
+      },
+      {
+        unit: "Unit 4", topic: "Hypocalcemia", type: "single", style: "Priority",
+        question: "A client had a thyroidectomy 6 hours ago. The client reports numbness around the mouth and tingling in the fingers. The nurse notes facial twitching when tapping over the facial nerve. Which action is the priority?",
+        options: ["Document this as expected after surgery.", "Prepare to administer calcium replacement as prescribed.", "Encourage foods high in phosphorus.", "Place the client flat and restrict fluids."],
+        answer: [1], rationale: "After thyroidectomy, hypocalcemia can occur from parathyroid injury. Tingling and positive Chvostek sign require prompt calcium replacement as prescribed."
+      },
+      {
+        unit: "Unit 4", topic: "Hypomagnesemia", type: "single", style: "Priority",
+        question: "A client with chronic alcohol use disorder is admitted with tremors, hyperactive deep tendon reflexes, and a magnesium level of 1.1 mg/dL. Which complication is the nurse most concerned about?",
+        options: ["Respiratory depression", "Cardiac dysrhythmias or seizures", "Severe hypertension from fluid overload", "Kidney stone formation"],
+        answer: [1], rationale: "Low magnesium increases neuromuscular excitability and can cause seizures and cardiac dysrhythmias."
+      },
+      {
+        unit: "Unit 4", topic: "Fluid Volume Excess Interventions", type: "sata", style: "SATA",
+        question: "The nurse is caring for a client with fluid volume excess related to heart failure. Which interventions should the nurse anticipate or implement? Select all that apply.",
+        options: ["Daily weights", "Strict intake and output", "Low-sodium diet teaching", "Elevate the head of the bed if short of breath", "Encourage rapid oral fluid intake", "Administer diuretics as prescribed"],
+        answer: [0,1,2,3,5], rationale: "FVE care includes daily weights, I&O, sodium restriction, positioning for breathing, and diuretics. Rapid fluid intake would worsen excess volume."
+      },
+      {
+        unit: "Unit 4", topic: "IV Site Complication", type: "single", style: "Priority",
+        question: "The nurse assesses a client’s peripheral IV site and notes swelling, coolness, pallor, and discomfort around the insertion site. The IV fluid is running slower than prescribed. What should the nurse do first?",
+        options: ["Slow the IV rate and reassess in 30 minutes.", "Stop the infusion and remove the IV catheter.", "Apply heat and continue the infusion.", "Flush the IV line forcefully with normal saline."],
+        answer: [1], rationale: "Coolness, pallor, swelling, discomfort, and slowed flow suggest infiltration. Stop the infusion and remove the IV catheter first."
+      },
+      {
+        unit: "Unit 4", topic: "Hypokalemia Risk Factors", type: "sata", style: "SATA",
+        question: "Which clients are at risk for hypokalemia? Select all that apply.",
+        options: ["Client receiving furosemide", "Client with prolonged vomiting", "Client with chronic kidney disease and oliguria", "Client using excessive laxatives", "Client receiving insulin therapy for hyperglycemia", "Client taking potassium-sparing spironolactone"],
+        answer: [0,1,3,4], rationale: "Loop diuretics, vomiting, laxative abuse, and insulin therapy can lower potassium. CKD with oliguria and spironolactone increase risk for hyperkalemia."
+      },
+      {
+        unit: "Unit 4", topic: "FVD vs FVE", type: "single", style: "Concept",
+        question: "The nurse is comparing two clients:\n\nClient A: dry mucous membranes, tachycardia, hypotension, poor skin turgor\nClient B: crackles, edema, bounding pulses, hypertension\n\nWhich statement by the nurse is correct?",
+        options: ["Client A shows fluid volume excess; Client B shows fluid volume deficit.", "Client A shows fluid volume deficit; Client B shows fluid volume excess.", "Both clients show fluid volume excess.", "Both clients show fluid volume deficit."],
+        answer: [1], rationale: "Client A has classic FVD signs. Client B has classic FVE signs."
+      },
+      {
+        unit: "Unit 4", topic: "Severe Hyponatremia", type: "single", style: "Priority",
+        question: "A client with syndrome of inappropriate antidiuretic hormone secretion has a sodium level of 118 mEq/L. The client becomes increasingly confused and has a brief seizure. Which prescription should the nurse anticipate?",
+        options: ["3% hypertonic saline with close monitoring", "0.45% normal saline at a rapid rate", "Increased free-water intake", "Potassium chloride IV push"],
+        answer: [0], rationale: "Severe symptomatic hyponatremia may require cautious 3% hypertonic saline with close monitoring to prevent neurologic injury and overly rapid correction."
+      },
+      {
+        unit: "Unit 4", topic: "IV Potassium Safety", type: "single", style: "Safety",
+        question: "The nurse receives an order to administer IV potassium chloride to a client with potassium 2.8 mEq/L. Which nursing action is safest?",
+        options: ["Administer potassium chloride by IV push for rapid correction.", "Dilute potassium chloride and administer using an infusion pump.", "Mix potassium chloride into TPN without pharmacy verification.", "Give potassium only if the client is also hypernatremic."],
+        answer: [1], rationale: "IV potassium must be diluted and administered by pump. It is never given IV push."
+      },
+      {
+        unit: "Unit 4", topic: "Hypocalcemia Findings", type: "sata", style: "SATA",
+        question: "A client has a calcium level of 7.4 mg/dL. Which findings would the nurse expect? Select all that apply.",
+        options: ["Numbness and tingling around the mouth", "Positive Chvostek sign", "Muscle cramps or spasms", "Decreased deep tendon reflexes", "Seizure activity", "Constipation and kidney stones"],
+        answer: [0,1,2,4], rationale: "Hypocalcemia increases neuromuscular excitability, causing paresthesias, positive Chvostek sign, cramps/spasms, and seizures. Constipation, stones, and decreased reflexes are more associated with hypercalcemia."
+      },
+      {
+        unit: "Unit 4", topic: "Hyperkalemia Treatment", type: "single", style: "Priority",
+        question: "A client with acute kidney injury has potassium 6.8 mEq/L and ECG changes. The provider prescribes calcium gluconate, regular insulin with dextrose, and sodium polystyrene sulfonate. Which medication should the nurse understand is used to stabilize the heart first?",
+        options: ["Regular insulin", "Dextrose", "Calcium gluconate", "Sodium polystyrene sulfonate"],
+        answer: [2], rationale: "Calcium gluconate stabilizes the cardiac membrane in hyperkalemia. Insulin shifts potassium into cells, and binders remove potassium more slowly."
+      },
+      {
+        unit: "Unit 4", topic: "Fluid Restriction Calculation", type: "single", style: "Calculation",
+        question: "A client is prescribed a 1,200 mL/day fluid restriction. The client drank 240 mL of coffee, 120 mL of juice, ate 180 mL of gelatin, and received 500 mL IV fluid during the shift. How many mL remain for the rest of the day?",
+        options: ["160 mL", "280 mL", "340 mL", "620 mL"],
+        answer: [0], rationale: "Total intake = 240 + 120 + 180 + 500 = 1,040 mL. Remaining = 1,200 - 1,040 = 160 mL. Gelatin counts as fluid."
+      },
+      {
+        unit: "Unit 4", topic: "Hypovolemic Shock", type: "single", style: "Priority",
+        question: "A client has active bleeding after surgery. Assessment shows BP 84/48, HR 128, cool clammy skin, weak peripheral pulses, and urine output 15 mL/hr. Which nursing action is priority?",
+        options: ["Place the client supine with legs elevated and notify the rapid response/provider.", "Encourage oral fluids and reassess urine output in 2 hours.", "Apply compression stockings and ambulate the client.", "Restrict fluids to prevent circulatory overload."],
+        answer: [0], rationale: "The client shows hypovolemic shock. Support perfusion and activate urgent help immediately."
+      },
+      {
+        unit: "Unit 4", topic: "IV Therapy Safety", type: "sata", style: "SATA",
+        question: "The nurse is preparing to administer IV therapy. Which actions promote safe IV fluid administration? Select all that apply.",
+        options: ["Verify the provider order and correct fluid type.", "Use an infusion pump when required by policy or medication/fluid type.", "Assess the IV site for redness, swelling, pain, coolness, or leaking.", "Label tubing and change it according to facility policy.", "Ignore client complaints of burning if the IV is still dripping.", "Monitor intake/output and client response to therapy."],
+        answer: [0,1,2,3,5], rationale: "Safe IV care includes order verification, pump use when needed, site assessment, tubing labeling/change per policy, and monitoring response. Burning should never be ignored."
+      },
+      {
+        unit: "Unit 5", topic: "Constipation", type: "single", style: "Priority",
+        question: "A postoperative client reports abdominal bloating and has not had a bowel movement in 4 days. The client is taking opioid pain medication and says, “I feel like I need to go, but nothing comes out.” Bowel sounds are present in all quadrants. Which nursing intervention is most appropriate first?",
+        options: ["Encourage ambulation, fluids if allowed, and high-fiber foods.", "Tell the client not to strain and to ignore the urge to defecate.", "Administer an antidiarrheal medication.", "Restrict oral fluids to decrease stool volume."],
+        answer: [0], rationale: "Opioids, immobility, low fluids, and low fiber increase constipation risk. First-line nursing care includes mobility, fluids if allowed, fiber, and toileting support."
+      },
+      {
+        unit: "Unit 5", topic: "Constipation Risk Factors", type: "sata", style: "SATA",
+        question: "Which clients are at increased risk for constipation? Select all that apply.",
+        options: ["Client prescribed opioid analgesics after surgery", "Client with decreased mobility", "Client who drinks limited fluids", "Client who eats a low-fiber diet", "Client with diarrhea from food poisoning", "Client who routinely ignores the urge to defecate"],
+        answer: [0,1,2,3,5], rationale: "Opioids, immobility, low fluid intake, low fiber intake, and ignoring the urge to defecate increase constipation risk. Acute diarrhea is not a constipation risk factor."
+      },
+      {
+        unit: "Unit 5", topic: "Diarrhea Complication", type: "single", style: "Priority",
+        question: "A client has had frequent watery stools for 24 hours. The nurse notes dry mucous membranes, dizziness when standing, heart rate 116/min, and urine output of 20 mL/hr. Which action is the priority?",
+        options: ["Encourage the client to increase caffeine intake.", "Assess fluid/electrolyte status and notify the provider.", "Give a stimulant laxative.", "Place the client on a high-fat diet."],
+        answer: [1], rationale: "Frequent diarrhea can quickly cause dehydration and electrolyte imbalance. Low urine output, tachycardia, dizziness, and dry mucosa require fluid/electrolyte assessment and provider notification."
+      },
+      {
+        unit: "Unit 5", topic: "Stool Specimen", type: "single", style: "Safety",
+        question: "The nurse needs to collect a stool specimen for occult blood testing. Which instruction is most appropriate?",
+        options: ["Urine may be mixed with the stool sample.", "Collect the stool sample from the toilet water after you finish.", "Avoid contaminating the specimen with urine or toilet tissue.", "Wait 24 hours before sending the sample to the lab."],
+        answer: [2], rationale: "Stool specimens should not be contaminated with urine, toilet water, or tissue. Send promptly according to policy."
+      },
+      {
+        unit: "Unit 5", topic: "Enema Safety", type: "single", style: "Safety",
+        question: "The nurse is preparing to administer a cleansing enema to an adult client. Which action is safest?",
+        options: ["Insert the tubing forcefully until resistance is overcome.", "Position the client in the left Sims’ position.", "Hold the enema bag as high as possible to speed the flow.", "Continue the enema if the client reports severe cramping."],
+        answer: [1], rationale: "Left Sims’ position helps the solution flow by gravity into the sigmoid colon. Never force tubing, hang the bag too high, or continue with severe cramping."
+      },
+      {
+        unit: "Unit 5", topic: "Bowel Elimination Assessment", type: "sata", style: "SATA",
+        question: "The nurse is assessing a client’s bowel elimination pattern. Which questions are appropriate to ask? Select all that apply.",
+        options: ["How often do you usually have a bowel movement?", "What does your stool usually look like?", "Do you use laxatives, stool softeners, or enemas?", "Do you have pain, bleeding, or straining with bowel movements?", "What is your usual urine color?", "Have there been recent changes in your diet, fluid intake, or activity?"],
+        answer: [0,1,2,3,5], rationale: "Bowel assessment includes frequency, stool characteristics, medication/laxative use, pain/bleeding/straining, and changes in diet, fluid, or activity. Urine color is urinary assessment, not bowel elimination."
+      },
+      {
+        unit: "Unit 5", topic: "Fecal Impaction", type: "single", style: "Priority",
+        question: "An older adult client has not had a bowel movement in 6 days. The client reports rectal pressure and abdominal discomfort. The nurse notes small amounts of liquid stool leaking around the rectum. What should the nurse suspect?",
+        options: ["Normal diarrhea from increased fiber intake", "Fecal impaction with overflow diarrhea", "Gastrointestinal bleeding", "Bowel perforation"],
+        answer: [1], rationale: "Liquid stool can leak around hardened stool in fecal impaction. Constipation plus rectal pressure and overflow leakage strongly suggests impaction."
+      },
+      {
+        unit: "Unit 5", topic: "Ostomy Teaching", type: "single", style: "Teaching",
+        question: "The nurse is teaching a client with a new colostomy. Which statement by the client shows correct understanding?",
+        options: ["I should cut the skin barrier opening much larger than the stoma.", "I should empty the pouch when it is about one-third to one-half full.", "A purple or black stoma is normal during the first month.", "I should scrub the skin around the stoma hard with alcohol."],
+        answer: [1], rationale: "The pouch should be emptied when one-third to one-half full to prevent leakage and skin irritation. A dusky, purple, or black stoma is abnormal."
+      },
+      {
+        unit: "Unit 5", topic: "Bowel Obstruction", type: "single", style: "Priority",
+        question: "A client reports severe abdominal pain, vomiting, abdominal distention, and inability to pass stool or flatus. Bowel sounds are high-pitched. Which action should the nurse take first?",
+        options: ["Administer a bulk-forming laxative.", "Keep the client NPO and notify the provider.", "Encourage a high-fiber meal.", "Give an enema immediately."],
+        answer: [1], rationale: "These findings suggest bowel obstruction. Keep the client NPO and notify the provider. Laxatives, fiber, or enemas may worsen the condition."
+      },
+      {
+        unit: "Unit 5", topic: "Diarrhea Nursing Care", type: "sata", style: "SATA",
+        question: "A client has acute diarrhea. Which nursing interventions are appropriate? Select all that apply.",
+        options: ["Monitor intake and output.", "Assess for signs of dehydration.", "Encourage oral fluids if not contraindicated.", "Provide perineal skin care.", "Administer antidiarrheals only when appropriate/prescribed.", "Encourage greasy foods to slow stool passage."],
+        answer: [0,1,2,3,4], rationale: "Diarrhea care includes I&O, dehydration assessment, fluids if allowed, skin care, and appropriate medications. Greasy foods can worsen diarrhea."
+      },
+      {
+        unit: "Unit 5", topic: "Fecal Occult Blood", type: "single", style: "Priority",
+        question: "A client reports black, tarry stools and increasing fatigue. The nurse notes pale conjunctiva and a heart rate of 112/min. The provider orders a fecal occult blood test. Which action is most appropriate?",
+        options: ["Delay testing because black stool is always caused by iron supplements.", "Collect the stool specimen and assess for signs of bleeding or anemia.", "Give a stimulant laxative before collecting the specimen.", "Tell the client that occult blood testing only detects visible blood."],
+        answer: [1], rationale: "Black tarry stools, fatigue, pallor, and tachycardia can indicate GI bleeding/anemia. Collect the specimen and assess further."
+      },
+      {
+        unit: "Unit 5", topic: "Preventing Constipation", type: "sata", style: "SATA",
+        question: "The nurse is teaching a client how to prevent constipation. Which instructions should the nurse include? Select all that apply.",
+        options: ["Increase fiber intake if not contraindicated.", "Drink adequate fluids if allowed.", "Increase mobility and activity as tolerated.", "Respond promptly to the urge to defecate.", "Use stimulant laxatives daily as the first-line long-term prevention method.", "Establish a regular toileting routine."],
+        answer: [0,1,2,3,5], rationale: "Constipation prevention includes fiber, fluids, mobility, responding to urges, and routine toileting. Daily stimulant laxatives are not first-line long-term prevention unless specifically directed."
+      },
+      {
+        unit: "Unit 5", topic: "Foley Sterile Technique", type: "single", style: "Safety",
+        question: "The nurse is preparing to insert an indwelling urinary catheter. After opening the sterile kit, the nurse accidentally touches the sterile catheter with an ungloved hand. What should the nurse do?",
+        options: ["Continue the procedure because the catheter will enter a nonsterile area.", "Wipe the catheter with alcohol and continue.", "Stop and obtain a new sterile catheter/kit.", "Ask the client to void before continuing."],
+        answer: [2], rationale: "Touching sterile equipment with an ungloved hand contaminates it. Stop and obtain a new sterile catheter/kit."
+      },
+      {
+        unit: "Unit 5", topic: "Urinary Retention", type: "single", style: "Priority",
+        question: "A postoperative client has not voided for 8 hours. The client reports lower abdominal pressure. The nurse palpates a distended bladder. Which action should the nurse take first?",
+        options: ["Encourage fluids only and reassess tomorrow.", "Perform a bladder scan or assess according to facility protocol.", "Insert an indwelling catheter without an order.", "Tell the client this is expected and does not require intervention."],
+        answer: [1], rationale: "Postoperative urinary retention should be assessed promptly. Bladder scan or facility protocol helps determine urine volume and need for further intervention."
+      },
+      {
+        unit: "Unit 5", topic: "CAUTI Prevention", type: "sata", style: "SATA",
+        question: "The nurse is caring for a client with an indwelling urinary catheter. Which actions help prevent catheter-associated urinary tract infection? Select all that apply.",
+        options: ["Keep the drainage bag below bladder level.", "Maintain a closed drainage system.", "Perform catheter care as required and after bowel movements.", "Secure the catheter to prevent traction.", "Disconnect the tubing daily to rinse it with tap water.", "Remove the catheter as soon as clinically appropriate."],
+        answer: [0,1,2,3,5], rationale: "CAUTI prevention includes keeping the bag below bladder level, maintaining a closed system, catheter care, securement, and early removal. Do not disconnect the system to rinse it."
+      },
+      {
+        unit: "Unit 5", topic: "Acute Urinary Retention", type: "single", style: "Priority",
+        question: "A male client is 6 hours postoperative after abdominal surgery. He reports severe lower abdominal pressure and states, “I feel like I have to pee, but I can’t.” The nurse palpates a firm, rounded bladder above the symphysis pubis. Which action should the nurse take first?",
+        options: ["Encourage the client to wait until the urge passes.", "Assist the client to stand or sit to void if safe, then reassess.", "Restrict fluids for the rest of the shift.", "Administer a diuretic without notifying the provider."],
+        answer: [1], rationale: "If safe, helping the client assume a normal voiding position is an appropriate initial nursing action before escalating to catheterization per protocol/order."
+      },
+      {
+        unit: "Unit 5", topic: "Foley Insertion Safety", type: "sata", style: "SATA",
+        question: "The nurse is inserting an indwelling urinary catheter using sterile technique. Which actions are appropriate? Select all that apply.",
+        options: ["Perform hand hygiene before opening the sterile kit.", "Maintain the dominant hand sterile during insertion.", "Cleanse the urinary meatus before inserting the catheter.", "Inflate the balloon before urine return is observed.", "Secure the catheter after insertion.", "Keep the drainage bag above bladder level to prevent backflow."],
+        answer: [0,1,2,4], rationale: "Correct catheter insertion includes hand hygiene, sterile technique, meatal cleansing, and securing the catheter. Inflate the balloon only after urine return/confirmation, and keep the bag below bladder level."
+      },
+      {
+        unit: "Unit 5", topic: "Urinary Tract Infection", type: "single", style: "Priority",
+        question: "An older adult client with an indwelling urinary catheter becomes newly confused and restless. The nurse notes cloudy, foul-smelling urine and a temperature of 100.9°F. Which action is most appropriate?",
+        options: ["Reorient the client only; confusion is expected with aging.", "Assess for possible catheter-associated urinary tract infection and notify the provider.", "Irrigate the catheter routinely without an order.", "Remove the catheter and immediately insert a new one without assessment or order."],
+        answer: [1], rationale: "New confusion in an older adult plus fever and cloudy/foul urine suggests possible CAUTI. Assess and notify the provider."
+      },
+      {
+        unit: "Unit 5", topic: "Bowel Prep / Fluid Safety", type: "single", style: "Priority",
+        question: "A client is completing bowel preparation before a colonoscopy. The client reports frequent watery stools and dizziness when standing. The nurse notes dry mucous membranes and tachycardia. What is the nurse’s priority concern?",
+        options: ["Constipation from the bowel prep", "Fluid volume deficit from excessive stool loss", "Fluid volume excess from drinking clear liquids", "Normal finding that requires no follow-up"],
+        answer: [1], rationale: "Bowel prep causes large fluid losses through stool. Orthostatic dizziness, dry mucosa, and tachycardia suggest fluid volume deficit."
+      },
+      {
+        unit: "Unit 5", topic: "Sterile Gloving / Doffing", type: "sata", style: "SATA",
+        question: "The nurse is preparing for a sterile procedure and is reviewing sterile glove use. Which actions are correct? Select all that apply.",
+        options: ["Touch only the inside cuff of the first glove with the bare hand.", "After the first glove is on, slide sterile gloved fingers under the cuff of the second glove.", "Keep sterile gloved hands above waist level and in sight.", "Turn away from the sterile field while wearing sterile gloves.", "Remove contaminated gloves by grasping the outside of one glove with the opposite gloved hand.", "Touch the outside of sterile gloves with bare fingers to adjust fit."],
+        answer: [0,1,2,4], rationale: "For sterile gloving, touch only the inside cuff with bare hands, use sterile gloved fingers under the second cuff, keep hands above waist and in sight, and remove contaminated gloves using glove-to-glove and skin-to-skin technique."
+      }
+    ];
+
+    let current = 0;
+    let userAnswers = Array.from({ length: questions.length }, () => []);
+    let checked = Array.from({ length: questions.length }, () => false);
+    let flagged = Array.from({ length: questions.length }, () => false);
+    let missedOnly = false;
+    let missedList = [];
+
+    const el = id => document.getElementById(id);
+
+    function arraysEqual(a, b) {
+      if (a.length !== b.length) return false;
+      const aa = [...a].sort((x,y) => x-y);
+      const bb = [...b].sort((x,y) => x-y);
+      return aa.every((v, i) => v === bb[i]);
+    }
+
+    function letter(i) { return String.fromCharCode(65 + i); }
+
+    function displayIndex() {
+      return missedOnly ? missedList[current] : current;
+    }
+
+    function render() {
+      const realIndex = displayIndex();
+      const q = questions[realIndex];
+      el("questionCount").textContent = `${realIndex + 1} / ${questions.length}`;
+      el("answeredCount").textContent = userAnswers.filter(a => a.length > 0).length;
+      el("unitBadge").textContent = q.unit;
+      el("topicBadge").textContent = q.topic;
+      el("typeBadge").textContent = q.type === "sata" ? "SATA" : "Single Answer";
+      el("typeBadge").className = "badge" + (q.type === "sata" ? " sata" : "");
+      el("questionText").textContent = `${realIndex + 1}. ${q.style ? q.style + " — " : ""}${q.question}`;
+      el("flagStatus").textContent = flagged[realIndex] ? "⚑ Flagged for review" : "";
+      el("flagBtn").textContent = flagged[realIndex] ? "Unflag" : "Flag";
+      el("modeLabel").textContent = missedOnly ? "Missed Review" : "Practice";
+
+      const optionsDiv = el("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const label = document.createElement("label");
+        label.className = "option";
+        if (checked[realIndex]) {
+          const selected = userAnswers[realIndex].includes(idx);
+          const correct = q.answer.includes(idx);
+          if (selected && correct) label.classList.add("correct");
+          else if (selected && !correct) label.classList.add("incorrect");
+          else if (!selected && correct) label.classList.add("missed");
+        }
+
+        const input = document.createElement("input");
+        input.type = q.type === "sata" ? "checkbox" : "radio";
+        input.name = "answer";
+        input.checked = userAnswers[realIndex].includes(idx);
+        input.disabled = checked[realIndex];
+        input.addEventListener("change", () => chooseAnswer(realIndex, idx));
+
+        const span = document.createElement("span");
+        span.textContent = `${letter(idx)}. ${opt}`;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        optionsDiv.appendChild(label);
+      });
+
+      renderFeedback(realIndex);
+      renderNavigator();
+      updateControls();
+      updateProgress();
+      updateScoreMini();
+    }
+
+    function chooseAnswer(realIndex, idx) {
+      const q = questions[realIndex];
+      if (q.type === "single") {
+        userAnswers[realIndex] = [idx];
+      } else {
+        if (userAnswers[realIndex].includes(idx)) {
+          userAnswers[realIndex] = userAnswers[realIndex].filter(x => x !== idx);
+        } else {
+          userAnswers[realIndex].push(idx);
+        }
+      }
+      render();
+    }
+
+    function renderFeedback(realIndex) {
+      const box = el("feedback");
+      if (!checked[realIndex]) {
+        box.className = "feedback";
+        box.innerHTML = "";
+        return;
+      }
+
+      const q = questions[realIndex];
+      const correct = arraysEqual(userAnswers[realIndex], q.answer);
+      const correctLetters = q.answer.map(letter).join(", ");
+      const userLetters = userAnswers[realIndex].length ? userAnswers[realIndex].map(letter).join(", ") : "No answer selected";
+
+      box.className = "feedback show";
+      box.innerHTML = `
+        <h3 class="${correct ? "correct-text" : "wrong-text"}">${correct ? "Correct" : "Incorrect"}</h3>
+        <p><strong>Your answer:</strong> ${userLetters}</p>
+        <p><strong>Correct answer:</strong> ${correctLetters}</p>
+        <p><strong>Rationale:</strong> ${q.rationale}</p>
+      `;
+    }
+
+    function renderNavigator() {
+      const nav = el("navigator");
+      nav.innerHTML = "";
+      questions.forEach((q, idx) => {
+        const btn = document.createElement("div");
+        btn.className = "qbtn";
+        if (idx === displayIndex() && !missedOnly) btn.classList.add("current");
+        if (userAnswers[idx].length) btn.classList.add("answered");
+        if (checked[idx]) btn.classList.add(arraysEqual(userAnswers[idx], q.answer) ? "correct" : "incorrect");
+        if (flagged[idx]) btn.classList.add("flagged");
+        btn.textContent = idx + 1;
+        btn.addEventListener("click", () => {
+          missedOnly = false;
+          current = idx;
+          render();
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    function updateControls() {
+      const totalInMode = missedOnly ? missedList.length : questions.length;
+      el("prevBtn").disabled = current === 0;
+      el("nextBtn").disabled = current >= totalInMode - 1;
+      el("checkBtn").disabled = checked[displayIndex()] || userAnswers[displayIndex()].length === 0;
+    }
+
+    function updateProgress() {
+      const answered = userAnswers.filter(a => a.length > 0).length;
+      el("progressBar").style.width = `${(answered / questions.length) * 100}%`;
+    }
+
+    function updateScoreMini() {
+      const checkedCount = checked.filter(Boolean).length;
+      if (!checkedCount) {
+        el("scoreCount").textContent = "—";
+        return;
+      }
+      const correct = questions.reduce((sum, q, idx) => sum + (checked[idx] && arraysEqual(userAnswers[idx], q.answer) ? 1 : 0), 0);
+      el("scoreCount").textContent = `${correct}/${checkedCount}`;
+    }
+
+    function checkAnswer() {
+      checked[displayIndex()] = true;
+      render();
+    }
+
+    function finishExam() {
+      checked = checked.map(() => true);
+      const correctTotal = questions.reduce((sum, q, idx) => sum + (arraysEqual(userAnswers[idx], q.answer) ? 1 : 0), 0);
+      const percent = Math.round((correctTotal / questions.length) * 100);
+
+      const unitStats = ["Unit 3", "Unit 4", "Unit 5"].map(unit => {
+        const indices = questions.map((q, i) => q.unit === unit ? i : -1).filter(i => i !== -1);
+        const correct = indices.filter(i => arraysEqual(userAnswers[i], questions[i].answer)).length;
+        return { unit, correct, total: indices.length, percent: Math.round((correct / indices.length) * 100) };
+      });
+
+      missedList = questions.map((q, i) => arraysEqual(userAnswers[i], q.answer) ? -1 : i).filter(i => i !== -1);
+
+      el("results").className = "results show";
+      el("results").innerHTML = `
+        <h2>Final Results</h2>
+        <p><strong>Total Score:</strong> ${correctTotal}/${questions.length} (${percent}%)</p>
+        <table>
+          <thead><tr><th>Unit</th><th>Score</th><th>Percent</th></tr></thead>
+          <tbody>${unitStats.map(s => `<tr><td>${s.unit}</td><td>${s.correct}/${s.total}</td><td>${s.percent}%</td></tr>`).join("")}</tbody>
+        </table>
+        <p class="small">Missed questions: ${missedList.length ? missedList.map(i => i + 1).join(", ") : "None"}</p>
+      `;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function reviewMissed() {
+      missedList = questions.map((q, i) => checked[i] && !arraysEqual(userAnswers[i], q.answer) ? i : -1).filter(i => i !== -1);
+      if (!missedList.length) {
+        alert("No checked missed questions yet. Finish or check answers first.");
+        return;
+      }
+      missedOnly = true;
+      current = 0;
+      render();
+    }
+
+    function resetExam() {
+      if (!confirm("Reset all answers and scores?")) return;
+      current = 0;
+      userAnswers = Array.from({ length: questions.length }, () => []);
+      checked = Array.from({ length: questions.length }, () => false);
+      flagged = Array.from({ length: questions.length }, () => false);
+      missedOnly = false;
+      missedList = [];
+      el("results").className = "results";
+      el("results").innerHTML = "";
+      render();
+    }
+
+    el("prevBtn").addEventListener("click", () => { if (current > 0) current--; render(); });
+    el("nextBtn").addEventListener("click", () => {
+      const totalInMode = missedOnly ? missedList.length : questions.length;
+      if (current < totalInMode - 1) current++;
+      render();
+    });
+    el("checkBtn").addEventListener("click", checkAnswer);
+    el("finishBtn").addEventListener("click", finishExam);
+    el("reviewMissedBtn").addEventListener("click", reviewMissed);
+    el("resetBtn").addEventListener("click", resetExam);
+    el("flagBtn").addEventListener("click", () => {
+      const i = displayIndex();
+      flagged[i] = !flagged[i];
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
